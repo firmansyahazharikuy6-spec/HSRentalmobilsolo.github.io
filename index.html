@@ -445,7 +445,7 @@
       </div>
       <!-- Armada 7 -->
       <div class="card">
-        <img src="veloz-smartjpg-20220225061803.jpg" alt="Toyota Avanza">
+        <img src="png-transparent-toyota-avanza-car-minivan-toyota-compact-car-van-car-thumbnail-removebg-preview.png" alt="Toyota Avanza">
         <h3>Toyota Avanza</h3>
         <p>Rombongan wisata / delegasi</p>
         <span>Start From <br>Rp 700.000 / 12 JAM</span>
@@ -564,14 +564,16 @@
     </form>
   </section>
 
-  <!-- Kontak -->
-  <section id="kontak" class="kontak section-anim">
-    <h2>Kontak Kami</h2>
-    <div class="kontak-info">
-      <p><strong>Alamat:</strong> Jalan Widyapura No.7, Dusun I, Singopuran, Kec. Kartasura, Kabupaten Sukoharjo, Jawa Tengah 57164</p>
-      <p><strong>WhatsApp:</strong> <a href="https://wa.me/628170455544" target="_blank">08170455544</a></p>
-      <p><strong>Email:</strong> <a href="mailto:hsrental@gmail.com">hsrental@gmail.com</a></p>
-    </div>
+<!-- Kontak -->
+<section id="kontak" class="kontak section-anim">
+  <h2>Kontak Kami</h2>
+  <div class="kontak-info">
+    <p><strong>Alamat:</strong> Jalan Widyapura No.7, Singopuran, Kec. Kartasura, Kabupaten Sukoharjo, Jawa Tengah 57164</p>
+    <p><strong>WhatsApp:</strong> <a href="https://wa.me/qr/2FC76VZFLPYDM1" target="_blank">+6281229189739</a></p>
+    <p><strong>Email:</strong> <a href="mailto:hsrentalmobilsolo@gmail.com">hsrentalmobilsolo@gmail.com</a></p>
+  </div>
+</section>
+
 
     <!-- Google Maps Embed -->
     <div style="margin-top:40px;">
@@ -586,7 +588,7 @@
   </footer>
 
   <!-- WhatsApp Button -->
-  <a href="https://wa.me/628170455544" target="_blank" class="whatsapp-button">
+  <a href="https://wa.me/qr/2FC76VZFLPYDM1" target="_blank" class="whatsapp-button">
     <img src="ChatGPT Image Aug 22, 2025, 02_04_43 AM.png" alt="WhatsApp" />
   </a>
 
@@ -608,5 +610,98 @@
       });
     });
   </script>
+  <script>
+  // === Redirect ke WhatsApp setelah submit form ===
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('form[action="send-order.php"]');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); // cegah submit default agar bisa alihkan ke WA dulu
+
+      const fd = new FormData(form);
+      const name  = (fd.get('name')  || '').trim();
+      const phone = (fd.get('phone') || '').trim();
+      const date  = (fd.get('date')  || '').trim();
+      const car   = (fd.get('car')   || '').trim();
+      const notes = (fd.get('notes') || '').trim();
+
+      // Nomor WhatsApp tujuan bisnis (admin HS Rental Solo)
+      const waNumber = '6281229189739'; // format internasional tanpa tanda +
+
+      // Susun pesan lalu encode
+      let text = `Halo HS Rental Solo,
+Saya ingin booking:
+- Nama: ${name}
+- No WA: ${phone}
+- Tanggal: ${date}
+- Armada: ${car}${notes ? `\n- Catatan: ${notes}` : ''}`;
+
+      const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+
+      // Alihkan langsung ke WhatsApp
+      window.location.href = url;
+
+      // (Opsional) Tetap kirim form ke server setelah beberapa detik sebagai backup/log
+      // setTimeout(() => form.submit(), 2000);
+    });
+
+    // (Opsional) Set minimal tanggal = hari ini, tanpa ubah HTML
+    const dateInput = document.querySelector('input[name="date"]');
+    if (dateInput) {
+      const tzOffset = (new Date()).getTimezoneOffset() * 60000;
+      const todayLocal = new Date(Date.now() - tzOffset).toISOString().slice(0, 10);
+      dateInput.min = todayLocal;
+    }
+
+    // (Opsional) Ganti tombol WA mengarah ke nomor langsung (bukan link QR), tanpa ubah HTML
+    const waBtn = document.querySelector('a.whatsapp-button');
+    if (waBtn) waBtn.href = `https://wa.me/6281229189739`;
+  });
+</script>
+<script>
+  // Kirim order ke email via PHP, lalu alihkan ke WhatsApp dengan pesan terisi otomatis
+  const form = document.getElementById('bookingForm');
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const name  = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const date  = document.getElementById('date').value;
+    const car   = document.getElementById('car').value;
+    const notes = document.getElementById('notes').value;
+
+    // Validasi nomor WhatsApp (Indonesia: mulai 08, panjang 10–15 digit)
+    const phoneRegex = /^08[0-9]{8,13}$/;
+    if (!phoneRegex.test(phone)) {
+      alert('Nomor WhatsApp tidak valid. Gunakan format: 08xxxxxxxxxx');
+      return;
+    }
+
+    // (1) Kirim data ke server (email via PHP)
+    try {
+      await fetch('send-order.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: new URLSearchParams({ name, phone, date, car, notes })
+      });
+    } catch (err) {
+      console.warn('Gagal kirim ke server, lanjut ke WhatsApp:', err);
+      // sengaja tidak menghentikan flow agar user tetap bisa lanjut ke WA
+    }
+
+    // (2) Redirect ke WhatsApp dengan pesan prefill
+    const text = `Halo HS Rental Solo,
+Saya ingin booking:
+- Nama: ${name}
+- No WA: ${phone}
+- Tanggal: ${date}
+- Armada: ${car}${notes ? `\n- Catatan: ${notes}` : ''}`;
+    const url = `https://wa.me/6281229189739?text=${encodeURIComponent(text)}`;
+    window.location.href = url;
+  });
+</script>
+
 </body>
 </html>
